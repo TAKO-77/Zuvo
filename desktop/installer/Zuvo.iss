@@ -27,12 +27,26 @@ ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=lowest
 ; Created by Program.cs: setup and uninstall ask to close Zuvo while it is open.
 AppMutex=Zuvo-running
+; Always asks, with English first, like the app itself.
+ShowLanguageDialog=yes
+LanguageDetectionMethod=none
 
 [Languages]
-Name: "portuguese"; MessagesFile: "compiler:Languages\Portuguese.isl"
+Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "pt"; MessagesFile: "compiler:Languages\Portuguese.isl"
+
+[CustomMessages]
+en.DesktopIcon=Create a desktop shortcut
+pt.DesktopIcon=Criar atalho no ambiente de trabalho
+en.OpenZuvo=Open Zuvo
+pt.OpenZuvo=Abrir o Zuvo
+en.NeedsWebView=Zuvo needs the Microsoft Edge WebView2 Runtime.%nInstall it and open this installer again: %1
+pt.NeedsWebView=O Zuvo precisa do Microsoft Edge WebView2 Runtime.%nInstala-o e abre este instalador outra vez: %1
+en.DeleteSettings=Do you also want to delete your Zuvo settings (times, volumes and language)?
+pt.DeleteSettings=Queres apagar também as tuas definições do Zuvo (tempos, volumes e idioma)?
 
 [Tasks]
-Name: "desktopicon"; Description: "Criar atalho no ambiente de trabalho"
+Name: "desktopicon"; Description: "{cm:DesktopIcon}"
 
 [InstallDelete]
 Type: filesandordirs; Name: "{app}\app"
@@ -45,7 +59,7 @@ Name: "{autoprograms}\Zuvo"; Filename: "{app}\Zuvo.exe"
 Name: "{autodesktop}\Zuvo"; Filename: "{app}\Zuvo.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\Zuvo.exe"; Description: "Abrir o Zuvo"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Zuvo.exe"; Description: "{cm:OpenZuvo}"; Flags: nowait postinstall skipifsilent
 
 [Code]
 function RuntimeIn(Root: Integer; Key: String): Boolean;
@@ -61,8 +75,7 @@ begin
   Result := RuntimeIn(HKEY_CURRENT_USER, 'Software') or RuntimeIn(HKEY_LOCAL_MACHINE, 'Software')
     or RuntimeIn(HKEY_LOCAL_MACHINE, 'Software\WOW6432Node');
   if not Result then
-    SuppressibleMsgBox('O Zuvo precisa do Microsoft Edge WebView2 Runtime.' + #13#10 +
-      'Instala-o e abre este instalador outra vez: https://go.microsoft.com/fwlink/p/?LinkId=2124703', mbError, MB_OK, IDOK);
+    SuppressibleMsgBox(FmtMessage(CustomMessage('NeedsWebView'), ['https://go.microsoft.com/fwlink/p/?LinkId=2124703']), mbError, MB_OK, IDOK);
 end;
 
 procedure CurUninstallStepChanged(Step: TUninstallStep);
@@ -71,6 +84,6 @@ var
 begin
   Data := ExpandConstant('{localappdata}\Zuvo');
   if (Step = usPostUninstall) and DirExists(Data) and not UninstallSilent then
-    if MsgBox('Queres apagar também as tuas definições do Zuvo (tempos e volumes)?', mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+    if MsgBox(CustomMessage('DeleteSettings'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
       DelTree(Data, True, True, True);
 end;
