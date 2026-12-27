@@ -8,6 +8,7 @@ const TIMES = [['focus', 'Foco', 'min'], ['short', 'Pausa', 'min'], ['long', 'Pa
 function load(key) {
   try { return JSON.parse(localStorage.getItem(key)) } catch { return null }
 }
+const tellHost = message => window.chrome?.webview?.postMessage(message)
 const save = (key, value) => localStorage.setItem(key, JSON.stringify(value))
 
 const timer = new Timer(load('zuvo-settings'))
@@ -62,7 +63,7 @@ function advance() {
     $('note').hidden = true
     mixer.chime(ended !== 'focus')
     $('status').textContent = `${PHASES[ended]}: terminou. A seguir: ${PHASES[timer.phase].toLowerCase()}.`
-    window.chrome?.webview?.postMessage('zuvo:attention')
+    tellHost('zuvo:attention')
   }
   mixer.pump()
   render()
@@ -133,6 +134,42 @@ for (const key of ['autoStart', 'muteBreaks']) {
   $(key).checked = timer.settings[key]
   $(key).onchange = () => configure({ [key]: $(key).checked })
 }
+
+// ---- Panels and mini window ----
+
+const panels = { sounds: 'os áudios', times: 'os tempos' }
+const hiddenPanels = load('zuvo-hidden') ?? {}
+
+function label(button, text) {
+  button.title = text
+  button.setAttribute('aria-label', text)
+}
+
+function showPanels() {
+  for (const [key, name] of Object.entries(panels)) {
+    const open = hiddenPanels[key] !== true, button = $(`show-${key}`)
+    $(`panel-${key}`).hidden = !open
+    button.setAttribute('aria-expanded', open)
+    label(button, `${open ? 'Esconder' : 'Mostrar'} ${name}`)
+  }
+}
+
+for (const key of Object.keys(panels)) {
+  $(`show-${key}`).onclick = () => {
+    hiddenPanels[key] = hiddenPanels[key] !== true
+    save('zuvo-hidden', hiddenPanels)
+    document.startViewTransition(showPanels)
+  }
+}
+
+$('mini').onclick = () => {
+  const mini = document.body.classList.toggle('mini')
+  label($('mini'), mini ? 'Voltar à janela normal' : 'Mini janela')
+  tellHost(mini ? 'zuvo:mini:on' : 'zuvo:mini:off')
+  $('mini').blur() // so that Space starts and pauses the timer instead of switching back
+}
+label($('mini'), 'Mini janela')
+showPanels()
 
 new Worker('tick.js').onmessage = advance
 render()

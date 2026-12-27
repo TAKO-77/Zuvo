@@ -21,20 +21,21 @@
         </div>
       </div>
       <div class="actions">
-        <button id="reset" type="button">Repor</button>
+        <!-- First, because WebView2 focuses the first button when the window is activated. -->
         <button id="toggle" type="button" class="main">Começar</button>
+        <button id="reset" type="button">Repor</button>
         <button id="skip" type="button">Saltar</button>
       </div>
       <p id="status" class="hidden-text" aria-live="polite"></p>
     </section>
 
     <div class="side">
-      <section aria-labelledby="sounds-title">
+      <section id="panel-sounds" aria-labelledby="sounds-title">
         <h2 id="sounds-title">Áudios</h2>
         <ul id="sounds"></ul>
       </section>
 
-      <section aria-labelledby="times-title">
+      <section id="panel-times" aria-labelledby="times-title">
         <h2 id="times-title">Tempos</h2>
         <div id="times"></div>
         <label class="switch"><span>Começar a fase seguinte sem esperar</span><input id="autoStart" type="checkbox" role="switch"></label>
@@ -42,6 +43,12 @@
         <p id="note" hidden>O novo tempo conta a partir da próxima vez que esta fase começar.</p>
       </section>
     </div>
+
+    <nav class="rail" aria-label="Painéis">
+      <button id="show-sounds" type="button" aria-controls="panel-sounds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg></button>
+      <button id="show-times" type="button" aria-controls="panel-times"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5"/></svg></button>
+      <button id="mini" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11V6a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h5M14 14h6v5h-6z"/></svg></button>
+    </nav>
   </main>
   <script type="module" src="main.js"></script>
 </body>

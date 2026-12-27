@@ -19,14 +19,14 @@ body[data-phase=long] { --phase: var(--long) }
 * { box-sizing: border-box; margin: 0 }
 [hidden] { display: none !important }
 body { min-height: 100vh; background: var(--bg); color: var(--text); font: 15px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; user-select: none }
-main { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; padding: 24px; align-items: center }
+main { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 20px; padding: 24px; align-items: center }
 button, input { font: inherit; color: inherit }
 button { cursor: pointer }
 :focus-visible { outline: 2px solid var(--phase-ink); outline-offset: 3px }
 .hidden-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 
 .timer { display: grid; justify-items: center; gap: 28px }
-.dial { position: relative; width: min(100%, 520px, calc(100vh - 150px)); min-width: 270px; aspect-ratio: 1; container-type: inline-size }
+.dial { position: relative; width: min(100%, 520px, calc(100vh - 150px)); aspect-ratio: 1; container-type: inline-size }
 .dial svg { width: 100%; height: 100%; display: block }
 .dial line { stroke: var(--line); stroke-linecap: round; transition: stroke .5s }
 .dial line.left { stroke: var(--phase) }
@@ -40,9 +40,43 @@ button { cursor: pointer }
 .actions button { height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: transparent; color: var(--muted) }
 .actions button:hover { background: var(--raised); color: var(--text) }
 .actions .main { min-width: 148px; background: var(--phase); color: var(--on-phase); font-weight: 600 }
+#reset { order: -1 }
 .actions .main:hover { background: color-mix(in srgb, var(--phase) 88%, #fff); color: var(--on-phase) }
 
-.side { display: grid; gap: 16px }
+.side { display: grid; gap: 16px; width: 380px }
+.side:not(:has(section:not([hidden]))) { display: none }
+
+.rail { grid-column: 3; align-self: start; display: grid; gap: 6px }
+.rail button { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 12px; background: none; color: var(--muted) }
+.rail button:hover { background: var(--raised); color: var(--text) }
+.rail button[aria-expanded=true] { background: var(--panel); color: var(--phase-ink) }
+.rail svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+
+/* Mini window: only the timer, scaled to whatever size the window has. */
+.mini main { display: grid; grid-template-columns: minmax(0, 1fr); max-width: none; padding: 12px; margin: 0 }
+.mini .side, .mini #show-sounds, .mini #show-times { display: none }
+.mini .timer { gap: 10px }
+.mini .dial { width: min(100%, calc(100vh - 78px)) }
+.mini .rail { grid-column: 1; position: fixed; top: 6px; right: 6px }
+.mini .rail button { width: 32px; height: 32px }
+.mini .rail svg { width: 18px; height: 18px }
+.mini .actions { gap: 4px }
+.mini .actions button { height: 40px; padding: 0 12px }
+.mini .actions .main { min-width: 104px }
+@media (max-width: 290px) {
+  .mini .actions button { padding: 0 8px; font-size: 14px }
+  .mini .actions .main { min-width: 88px }
+}
+.mini #phase, .mini #cycle { font-size: clamp(12px, 5cqw, 18px) }
+
+/* Panels leave and enter sideways while the timer moves to its new place. */
+.timer { view-transition-name: timer }
+#panel-sounds { view-transition-name: sounds }
+#panel-times { view-transition-name: times }
+::view-transition-group(*) { animation-duration: .28s }
+::view-transition-old(sounds):only-child, ::view-transition-old(times):only-child { animation: aside .22s ease-in forwards }
+::view-transition-new(sounds):only-child, ::view-transition-new(times):only-child { animation: aside .28s ease-out reverse }
+@keyframes aside { to { transform: translateX(420px); opacity: 0 } }
 .side section { background: var(--panel); border-radius: 18px; padding: 16px 20px }
 h2 { font-size: 16px; font-weight: 600; margin-bottom: 8px }
 #sounds { list-style: none; padding: 0; margin: 0 -10px }
@@ -79,6 +113,9 @@ li.on input[type=range], input[type=range]:hover, input[type=range]:focus-visibl
 
 @media (max-width: 860px) {
   main { grid-template-columns: minmax(0, 1fr); max-width: 520px; margin: auto; padding: 16px }
-  .dial { width: min(100%, 380px) }
+  .dial { width: min(100%, 380px, calc(100vh - 170px)) }
+  .side { width: 100% }
+  .rail { grid-column: 1; order: -1; justify-self: end; display: flex }
 }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important } }

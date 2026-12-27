@@ -10,8 +10,8 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("Zuvo")]
 [assembly: AssemblyProduct("Zuvo")]
-[assembly: AssemblyVersion("0.1.0")]
-[assembly: AssemblyFileVersion("0.1.0")]
+[assembly: AssemblyVersion("0.2.0")]
+[assembly: AssemblyFileVersion("0.2.0")]
 
 // Compiled with the csc.exe that ships with Windows, which only accepts C# 5.
 internal static class Program
@@ -37,16 +37,19 @@ internal sealed class ZuvoWindow : Form
     // Never resolved on the network: WebView2 serves this host from the app folder.
     private const string Host = "zuvo.example";
     private readonly WebView2 view = new WebView2();
+    private bool mini, placing;
+    private Rectangle normalBounds, miniBounds;
+    private FormWindowState normalState;
 
     public ZuvoWindow(EventWaitHandle showRequest)
     {
         Text = "Zuvo";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        AutoScaleMode = AutoScaleMode.Dpi;
-        AutoScaleDimensions = new SizeF(96, 96);
-        ClientSize = new Size(1080, 760);
-        MinimumSize = new Size(420, 560);
+        var screen = Screen.PrimaryScreen.WorkingArea;
         StartPosition = FormStartPosition.CenterScreen;
+        AutoScaleMode = AutoScaleMode.None;
+        SetMinimumSize();
+        Size = new Size(Math.Min(Scaled(1120), screen.Width), Math.Min(Scaled(800), screen.Height));
         BackColor = Color.FromArgb(0x14, 0x13, 0x1a);
         view.DefaultBackgroundColor = BackColor;
         view.Dock = DockStyle.Fill;
@@ -82,15 +85,86 @@ internal sealed class ZuvoWindow : Form
         core.NavigationStarting += (sender, args) => { if (!args.Uri.StartsWith("https://" + Host + "/")) args.Cancel = true; };
         core.NewWindowRequested += (sender, args) => { args.Handled = true; };
         core.DocumentTitleChanged += (sender, args) => { Text = core.DocumentTitle; };
-        core.WebMessageReceived += (sender, args) => { if (args.TryGetWebMessageAsString() == "zuvo:attention") Flash(); };
+        core.WebMessageReceived += (sender, args) => 
+        {
+            string message = args.TryGetWebMessageAsString();
+            if (message == "zuvo:attention") Flash();
+            else if (message == "zuvo:mini:on") SetMini(true);
+            else if (message == "zuvo:mini:off") SetMini(false);
+        };
         core.Navigate("https://" + Host + "/index.html");
     }
+
+    /// <summary>Switches to a small window that stays above the others, and back to the previous size and place.</summary>
+    private void SetMini(bool on)
+    {
+        if (on == mini) return;
+        mini = on;
+        if (on)
+        {
+            normalState = WindowState;
+            normalBounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+            WindowState = FormWindowState.Normal;
+            if (miniBounds.IsEmpty)
+            {
+                var area = Screen.FromControl(this).WorkingArea;
+                var size = new Size(Scaled(320), Scaled(400));
+                miniBounds = new Rectangle(area.Right - size.Width - Scaled(16), area.Bottom - size.Height - Scaled(16), size.Width, size.Height);
+            }
+            Place(miniBounds);
+        }
+        else
+        {
+            miniBounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+            WindowState = FormWindowState.Normal;
+            Place(normalBounds);
+            WindowState = normalState;
+        }
+        MaximizeBox = !on;
+        TopMost = on;
+    }
+
+    private void Place(Rectangle bounds)
+    {
+        MinimumSize = Size.Empty;
+        placing = true;
+        Bounds = bounds;
+        placing = false;
+        SetMinimumSize();
+    }
+
+    private void SetMinimumSize()
+    {
+        MinimumSize = mini ? new Size(Scaled(240), Scaled(290)) : new Size(Scaled(420), Scaled(560));
+    }
+
+    /// <summary>Keeps the apparent size when the window is dragged to a screen with another scale.</summary>
+    protected override void WndProc(ref Message m)
+    {
+        const int WM_DPICHANGED = 0x02E0;
+        base.WndProc(ref m);
+        // Place() already gives the final size, so Windows' suggestion would scale it twice.
+        if (m.Msg != WM_DPICHANGED || placing) return;
+        var r = (WindowRect)Marshal.PtrToStructure(m.LParam, typeof(WindowRect));
+        MinimumSize = Size.Empty;
+        Bounds = Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom);
+        SetMinimumSize();
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct WindowRect { public int Left, Top, Right, Bottom; }
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr window);
+
+    // Form.DeviceDpi stays at 96 without an app.config, whatever the screen's scale is.
+    private int Scaled(int pixels) { return pixels * (int)GetDpiForWindow(Handle) / 96; }
 
     private void BringForward()
     {
         if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
         TopMost = true;
-        TopMost = false;
+        TopMost = mini;
         Activate();
     }
 
