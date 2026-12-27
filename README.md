@@ -11,10 +11,13 @@
 ## What it does
 
 - **Your own times.** Choose how long focus, breaks and long breaks last, and how many sessions come before a long break.
-- **Seven sounds.** White noise, brown noise, rain, nature, piano, lo-fi and calm electronic. Play one or mix several, each with its own volume.
+- **Seven sounds.** Rain, ocean waves, fireplace, piano, calm jazz, lo-fi and calm electronic. Play one or mix several, each with its own volume.
+- **Backgrounds.** Keep it plain, choose a soft glow in pink, violet, blue, green or sunset colours, or spend your session in a café full of dogs.
 - **Mini window.** Keep only the timer on screen, above your other windows.
 - **Works offline.** No account needed, and your settings stay on your computer.
 - **English and Portuguese**, in dark or light mode to match Windows.
+
+<p align="center"><img src="docs/images/cafe.png" alt="The dog café background, with dogs walking past the timer" width="860"></p>
 
 <p align="center"><img src="docs/images/mini.png" alt="Mini window with only the timer" width="240"></p>
 
@@ -33,3 +36,15 @@ Zuvo needs 64-bit Windows 10 or 11. To update, run the latest installer over the
 - Open the **gear** in the top right corner to change sounds, times and language.
 - The icon below the gear switches to the **mini window**. Press it again to go back.
 - In the settings you can also start each phase automatically and mute the sounds during breaks.
+
+## Sound credits
+
+All recordings are public domain or CC0. Thanks to their authors:
+
+- **Rain:** [Rain in forest](https://archive.org/details/aporee_25787_29851) by RorySmith
+- **Ocean waves:** [Waves at evening](https://archive.org/details/aporee_70563_82274) by Piotrek Zyla
+- **Fireplace:** [Fireplace Sound loop](https://opengameart.org/content/fireplace-sound-loop) by PagDev
+- **Piano:** [Aria from Bach's Goldberg Variations](https://archive.org/details/OpenGoldbergVariations) by Kimiko Ishizaka
+- **Calm jazz:** [Jazz Slower](https://opengameart.org/content/jazz-slower) by Alex McCulloch
+- **Lo-fi:** [A cup of tea](https://opengameart.org/content/lofi-compilation) by TAD
+- **Calm electronic:** [Contemplation](https://opengameart.org/content/contemplation-0) by Joth
