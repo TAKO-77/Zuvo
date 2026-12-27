@@ -1,5 +1,6 @@
 import { Timer, LIMITS } from './timer.js'
 import { Mixer, SOUNDS } from './sounds.js'
+import { BACKGROUNDS, cleanBackground, dogFace, paint } from './backgrounds.js'
 import { LANGUAGES, HTML_LANG, cleanLanguage, translate } from './i18n.js'
 
 const $ = id => document.getElementById(id)
@@ -137,6 +138,21 @@ for (const key of ['autoStart', 'muteBreaks']) {
   $(key).onchange = () => configure({ [key]: $(key).checked })
 }
 
+// ---- Background ----
+
+const background = cleanBackground(load('zuvo-background'))
+for (const id of BACKGROUNDS) {
+  const option = document.createElement('label')
+  option.innerHTML = `<input type="radio" name="background" value="${id}"><i data-background="${id}">${id === 'cafe' ? dogFace : ''}</i><span data-t="${id}"></span>`
+  option.firstChild.checked = id === background
+  $('background').append(option)
+}
+$('background').onchange = event => {
+  save('zuvo-background', event.target.value)
+  paint($('backdrop'), event.target.value)
+}
+paint($('backdrop'), background)
+
 // ---- Settings, language and mini window ----
 
 function label(button, text) {
@@ -157,7 +173,7 @@ $('gear').onclick = () => {
 }
 
 const collapsed = load('zuvo-hidden') ?? {}
-for (const key of ['sounds', 'times']) {
+for (const key of ['sounds', 'times', 'background']) {
   const button = $(`panel-${key}`).querySelector('h2 button')
   const show = () => {
     $(key).hidden = collapsed[key] === true
@@ -178,6 +194,7 @@ function labelMini() {
 $('mini').onclick = () => {
   const mini = document.body.classList.toggle('mini')
   labelMini()
+  paint($('backdrop'), document.body.dataset.background) // hidden parts lose their animations
   tellHost(mini ? 'zuvo:mini:on' : 'zuvo:mini:off')
   $('mini').blur() // so that Space starts and pauses the timer instead of switching back
 }
@@ -194,9 +211,14 @@ function applyLanguage() {
   render()
 }
 
-for (const [code, name] of Object.entries(LANGUAGES)) $('language').add(new Option(name, code, false, code === language))
-$('language').onchange = () => {
-  language = cleanLanguage($('language').value)
+for (const [code, name] of Object.entries(LANGUAGES)) {
+  const option = document.createElement('label')
+  option.innerHTML = `<input type="radio" name="language" value="${code}"><span lang="${HTML_LANG[code]}">${name}</span>`
+  option.firstChild.checked = code === language
+  $('language').append(option)
+}
+$('language').onchange = event => {
+  language = cleanLanguage(event.target.value)
   save('zuvo-language', language)
   applyLanguage()
 }

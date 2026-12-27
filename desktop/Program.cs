@@ -11,8 +11,8 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("Zuvo")]
 [assembly: AssemblyProduct("Zuvo")]
-[assembly: AssemblyVersion("0.3.0")]
-[assembly: AssemblyFileVersion("0.3.0")]
+[assembly: AssemblyVersion("0.4.0")]
+[assembly: AssemblyFileVersion("0.4.0")]
 
 // Compiled with the csc.exe that ships with Windows, which only accepts C# 5.
 internal static class Program
@@ -74,7 +74,9 @@ internal sealed class ZuvoWindow : Form
     private async System.Threading.Tasks.Task Open()
     {
         string data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Zuvo");
-        var environment = await CoreWebView2Environment.CreateAsync(null, data);
+        // Without this the keyboard's media keys would pause a sound behind the app's back.
+        var options = new CoreWebView2EnvironmentOptions("--disable-features=HardwareMediaKeyHandling");
+        var environment = await CoreWebView2Environment.CreateAsync(null, data, options);
         await view.EnsureCoreWebView2Async(environment);
         var core = view.CoreWebView2;
         core.Settings.AreDevToolsEnabled = false;

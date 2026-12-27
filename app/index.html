@@ -8,8 +8,10 @@
   <title>Zuvo</title>
   <link rel="icon" href="icon.svg">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="backgrounds.css">
 </head>
 <body data-phase="focus">
+  <div id="backdrop" aria-hidden="true"></div>
   <main>
     <section class="timer" data-t-label="timer">
       <div class="dial">
@@ -44,9 +46,14 @@
         </div>
       </section>
 
+      <section id="panel-background">
+        <h2><button type="button" aria-controls="background"><span data-t="background"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+        <div id="background" class="swatches" role="radiogroup" data-t-label="background"></div>
+      </section>
+
       <section id="panel-language">
-        <label for="language" data-t="language"></label>
-        <select id="language"></select>
+        <span data-t="language"></span>
+        <div id="language" class="choice" role="radiogroup" data-t-label="language"></div>
       </section>
     </div>
 

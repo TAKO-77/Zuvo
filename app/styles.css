@@ -72,10 +72,11 @@ button { cursor: pointer }
 .timer { view-transition-name: timer }
 #panel-sounds { view-transition-name: sounds }
 #panel-times { view-transition-name: times }
-#panel-language { view-transition-name: language }
+#panel-background { view-transition-name: background }
+#panel-language { position: relative; view-transition-name: language }
 ::view-transition-group(*) { animation-duration: .28s }
-::view-transition-old(sounds):only-child, ::view-transition-old(times):only-child, ::view-transition-old(language):only-child { animation: aside .22s ease-in forwards }
-::view-transition-new(sounds):only-child, ::view-transition-new(times):only-child, ::view-transition-new(language):only-child { animation: aside .28s ease-out reverse }
+::view-transition-old(sounds):only-child, ::view-transition-old(times):only-child, ::view-transition-old(background):only-child, ::view-transition-old(language):only-child { animation: aside .22s ease-in forwards }
+::view-transition-new(sounds):only-child, ::view-transition-new(times):only-child, ::view-transition-new(background):only-child, ::view-transition-new(language):only-child { animation: aside .28s ease-out reverse }
 @keyframes aside { to { transform: translateX(420px); opacity: 0 } }
 .side section { background: var(--panel); border-radius: 18px; padding: 12px 20px }
 h2 { font-size: 16px; font-weight: 600 }
@@ -83,7 +84,13 @@ h2 button { display: flex; align-items: center; justify-content: space-between; 
 h2 svg { width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: rotate .2s }
 h2 [aria-expanded=false] svg { rotate: -90deg }
 #panel-language { display: flex; align-items: center; justify-content: space-between; font-weight: 600 }
-select { height: 36px; padding: 0 10px; border: 0; border-radius: 9px; background: var(--raised); color: var(--text); font: inherit; font-weight: 400; cursor: pointer }
+.choice { display: flex; padding: 3px; border-radius: 11px; background: var(--raised); font-weight: 400 }
+.choice label { cursor: pointer }
+.choice input { position: absolute; opacity: 0; pointer-events: none }
+.choice span { display: block; padding: 5px 14px; border-radius: 8px; color: var(--muted); transition: background .2s, color .2s }
+.choice label:hover span { color: var(--text) }
+.choice input:checked + span { background: var(--phase); color: var(--on-phase); font-weight: 600 }
+.choice input:focus-visible + span { outline: 2px solid var(--phase-ink); outline-offset: 3px }
 #sounds { list-style: none; padding: 0; margin: 0 -10px }
 #sounds li { display: grid; grid-template-columns: 1fr 130px; align-items: center; gap: 10px; border-radius: 10px; padding-right: 12px }
 #sounds li:hover { background: color-mix(in srgb, var(--raised) 55%, transparent) }

@@ -1,0 +1,106 @@
+#backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none }
+
+/* ---- Auras: soft lights that drift slowly ---- */
+[data-background=rose] { --a: #e0447f; --b: #a02f78; --c: #ff86a6; --d: #7a2a63; --focus: #ff8fb6 }
+[data-background=violet] { --a: #7a4be0; --b: #4a2ea8; --c: #c06be8; --d: #34309a; --focus: #c3a6ff }
+[data-background=ocean] { --a: #1f7fd0; --b: #17539e; --c: #2bb3bd; --d: #263a92 }
+[data-background=forest] { --a: #23935f; --b: #156a5c; --c: #8fae3c; --d: #1a5570 }
+[data-background=sunset] { --a: #ee6a3c; --b: #b8335f; --c: #f5aa45; --d: #6a2f7c }
+@media (prefers-color-scheme: light) {
+  [data-background=rose] { --focus: #f07aa4 }
+  [data-background=violet] { --focus: #ab8af2 }
+}
+body:is([data-background=rose], [data-background=violet], [data-background=ocean], [data-background=forest], [data-background=sunset]) {
+  --muted: color-mix(in srgb, var(--text) 82%, transparent);
+  .dial line:not(.left) { stroke: color-mix(in srgb, var(--text) 22%, transparent) }
+  .timer .actions button:not(.main):hover, .rail button:hover { background: color-mix(in srgb, var(--text) 14%, transparent) }
+}
+#backdrop > i { position: absolute; width: 110vmax; height: 110vmax; border-radius: 50%; opacity: .5; animation: drift 34s ease-in-out infinite alternate }
+#backdrop > i:nth-child(1) { left: -45vmax; top: -50vmax; background: radial-gradient(closest-side, var(--a), transparent) }
+#backdrop > i:nth-child(2) { right: -45vmax; top: -40vmax; background: radial-gradient(closest-side, var(--b), transparent); animation-duration: 43s; --x: -16vmax; --y: 14vmax }
+#backdrop > i:nth-child(3) { left: 5vmax; bottom: -75vmax; background: radial-gradient(closest-side, var(--c), transparent); animation-duration: 39s; --x: 20vmax; --y: -12vmax }
+#backdrop > i:nth-child(4) { left: -55vmax; bottom: -55vmax; background: radial-gradient(closest-side, var(--d), transparent); animation-duration: 51s; --x: 24vmax; --y: -8vmax }
+@media (prefers-color-scheme: light) { #backdrop > i { opacity: .34 } }
+@keyframes drift { to { transform: translate(var(--x, 18vmax), var(--y, 16vmax)) scale(1.15) } }
+
+/* ---- Café ---- */
+[data-background=cafe] {
+  --wall: #3a2a2b; --panelling: #4a3431; --wood: #6b4636; --dark: #2c1d1b; --top: #a9714c; --shade: #d9574f; --leaf: #4f9468;
+  --sky: #1f2547; --far: #161a34; --light: #ffd27a; --orb: #f8eecb; --tile: #5a4038; --tile-2: #4c352f;
+}
+@media (prefers-color-scheme: light) {
+  [data-background=cafe] {
+    --wall: #f3dfc8; --panelling: #e4c4a4; --wood: #a9714c; --dark: #6b4636; --top: #c98d5b; --leaf: #5fa777;
+    --sky: #bfe3f5; --far: #9dbfd6; --light: #eef8ff; --orb: #ffdc72; --tile: #d9b592; --tile-2: #cda37d;
+  }
+}
+#backdrop .wall { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 46px, color-mix(in srgb, var(--dark) 45%, transparent) 46px 48px) bottom 104px left / 100% 150px no-repeat, linear-gradient(var(--top), var(--top)) bottom 254px left / 100% 7px no-repeat, linear-gradient(transparent calc(100% - 254px), var(--panelling) 0), var(--wall) }
+#backdrop .floor { position: absolute; inset: auto 0 0; height: 104px; border-top: 8px solid var(--dark); background: repeating-conic-gradient(var(--tile) 0 25%, var(--tile-2) 0 50%) 0 0 / 88px 44px }
+.windows, .lamps { position: absolute; display: flex; justify-content: space-between }
+.windows { inset: max(60px, 14vh) 3vw auto }
+.window { width: clamp(120px, 17vw, 230px) }
+.lamps { inset: -8px 14vw auto }
+.lamp { width: 130px }
+.lamp .glow { animation: glow 5s ease-in-out infinite alternate }
+@keyframes glow { from { opacity: .7 } }
+.counter, .table { position: absolute; bottom: 92px; height: 235px }
+.counter { left: 0 }
+.table { right: 8px }
+.steam { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; opacity: .5; animation: steam 2.6s ease-in-out infinite alternate }
+@keyframes steam { to { opacity: .1; transform: translateY(-4px) } }
+.barista { animation: barista 2.4s ease-in-out infinite alternate }
+@keyframes barista { to { transform: translateY(5px) } }
+
+.walker { position: absolute; left: 0; animation: walk var(--time) linear var(--from) infinite }
+.walker.left { animation-direction: reverse }
+.walker.left svg { transform: scaleX(-1) }
+.walker svg { display: block; overflow: visible }
+@keyframes walk { from { transform: translateX(-190px) } to { transform: translateX(calc(100vw + 20px)) } }
+.leg { animation: step .5s ease-in-out infinite alternate }
+.arm { animation: step .5s ease-in-out infinite alternate-reverse }
+.a { --turn: 20deg }
+.b { --turn: -20deg }
+@keyframes step { from { transform: rotate(var(--turn)) } to { transform: rotate(calc(-1 * var(--turn))) } }
+/* Chubby walk: the body sways from one foot to the other. */
+.bob { transform-origin: 64px 150px; animation: sway .5s ease-in-out infinite alternate }
+@keyframes sway { from { transform: rotate(-3deg) } 50% { transform: translateY(-3px) } to { transform: rotate(3deg) } }
+.nod { transform-origin: 66px 78px; animation: nod 1s ease-in-out infinite alternate }
+@keyframes nod { from { transform: rotate(-3deg) } to { transform: rotate(3deg) } }
+.tail { transform-origin: 34px 118px; animation: wag .3s ease-in-out infinite alternate }
+@keyframes wag { from { transform: rotate(-12deg) } to { transform: rotate(14deg) } }
+.ear { transform-origin: 44px 28px; animation: nod .5s ease-in-out infinite alternate-reverse }
+.eye { transform-box: fill-box; transform-origin: center; animation: blink 4.6s infinite }
+#backdrop .walker .eye { animation-delay: var(--from) } /* so they do not all blink at once */
+@keyframes blink { 0%, 95%, 100% { transform: none } 97.5% { transform: scaleY(.1) } }
+
+/* The timer becomes the wall clock, and the floor stays free for the dogs. */
+body[data-background=cafe]:not(.mini) {
+  main { padding-bottom: 172px }
+  .timer { gap: 16px }
+  .dial { width: min(100%, 470px, calc(100vh - 270px)); border-radius: 50%; background: var(--panel); box-shadow: 0 0 0 10px var(--wood), 0 12px 30px #0006 }
+  .actions { padding: 6px; border-radius: 18px; background: var(--panel) }
+  .rail { padding: 4px; border-radius: 16px; background: var(--panel) }
+  .side { max-height: calc(100vh - 196px) }
+}
+.mini #backdrop .floor, .mini :is(.windows, .lamps, .counter, .table, .walker) { display: none }
+.mini #backdrop .wall { background: var(--wall) }
+
+/* ---- Choice in the settings ---- */
+.swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 8px; padding: 6px 0 8px }
+.swatches label { position: relative; display: grid; gap: 4px; justify-items: center; font-size: 12.5px; color: var(--muted); cursor: pointer; text-align: center }
+.swatches input { position: absolute; opacity: 0; pointer-events: none }
+.swatches i { display: grid; place-items: end center; width: 100%; height: 46px; border-radius: 12px; overflow: hidden; background: radial-gradient(circle at 20% 15%, var(--a), transparent 70%), radial-gradient(circle at 85% 90%, var(--c), transparent 70%), var(--b); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent) }
+.swatches i[data-background=plain] { background: var(--bg) }
+.swatches i[data-background=cafe] { background: linear-gradient(var(--wall) 74%, var(--tile) 0) }
+.swatches svg { width: 42px; height: 42px }
+.swatches label:hover { color: var(--text) }
+.swatches input:checked + i { outline: 2px solid var(--phase-ink); outline-offset: 2px }
+.swatches input:focus-visible + i { outline: 3px solid var(--text); outline-offset: 2px }
+.swatches input:checked ~ span { color: var(--text); font-weight: 600 }
+
+@media (max-width: 860px) {
+  body[data-background=cafe]:not(.mini) .side { max-height: none }
+  body[data-background=cafe]:not(.mini) .dial { width: min(100%, 380px, calc(100vh - 340px)) }
+  .counter, .table { height: 190px }
+}
+@media (prefers-reduced-motion: reduce) { .walker { transform: translateX(var(--rest)) } }
