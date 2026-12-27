@@ -5,13 +5,14 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
+using Microsoft.Win32;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("Zuvo")]
 [assembly: AssemblyProduct("Zuvo")]
-[assembly: AssemblyVersion("0.2.0")]
-[assembly: AssemblyFileVersion("0.2.0")]
+[assembly: AssemblyVersion("0.3.0")]
+[assembly: AssemblyFileVersion("0.3.0")]
 
 // Compiled with the csc.exe that ships with Windows, which only accepts C# 5.
 internal static class Program
@@ -49,9 +50,8 @@ internal sealed class ZuvoWindow : Form
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.None;
         SetMinimumSize();
-        Size = new Size(Math.Min(Scaled(1120), screen.Width), Math.Min(Scaled(800), screen.Height));
-        BackColor = Color.FromArgb(0x14, 0x13, 0x1a);
-        view.DefaultBackgroundColor = BackColor;
+        Size = new Size(Math.Min(Scaled(1120), screen.Width), Math.Min(Scaled(840), screen.Height));
+        ApplyTheme();
         view.Dock = DockStyle.Fill;
         Controls.Add(view);
         Shown += async (sender, args) =>
@@ -59,7 +59,7 @@ internal sealed class ZuvoWindow : Form
             try { await Open(); }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "Não foi possível abrir o Zuvo. Confirma que o Microsoft Edge WebView2 Runtime está instalado.\n\n" + ex.Message,
+                MessageBox.Show(this, "Zuvo could not open. Check that the Microsoft Edge WebView2 Runtime is installed.\n\n" + ex.Message,
                     "Zuvo", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 Close();
             }
@@ -124,6 +124,28 @@ internal sealed class ZuvoWindow : Form
         TopMost = on;
     }
 
+    /// <summary>Paints the title bar with the page's background, which follows the Windows light or dark mode.</summary>
+    private void ApplyTheme()
+    {
+        object light = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 1);
+        bool dark = light is int && (int)light == 0;
+        // Same values as --bg and --muted in styles.css.
+        BackColor = dark ? Color.FromArgb(0x14, 0x13, 0x1a) : Color.FromArgb(0xee, 0xed, 0xf2);
+        view.DefaultBackgroundColor = BackColor;
+        SetFrame(DarkMode, dark ? 1 : 0);
+        SetFrame(BorderColor, ColorTranslator.ToWin32(BackColor));
+        SetFrame(CaptionColor, ColorTranslator.ToWin32(BackColor));
+        SetFrame(TextColor, ColorTranslator.ToWin32(dark ? Color.FromArgb(0xa5, 0xa1, 0xb3) : Color.FromArgb(0x5f, 0x5b, 0x6e)));
+    }
+
+    // The colours need Windows 11. Windows 10 ignores them and only gets the dark or light bar.
+    private const int DarkMode = 20, BorderColor = 34, CaptionColor = 35, TextColor = 36;
+
+    private void SetFrame(int attribute, int value) { DwmSetWindowAttribute(Handle, attribute, ref value, sizeof(int)); }
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
+
     private void Place(Rectangle bounds)
     {
         MinimumSize = Size.Empty;
@@ -141,8 +163,9 @@ internal sealed class ZuvoWindow : Form
     /// <summary>Keeps the apparent size when the window is dragged to a screen with another scale.</summary>
     protected override void WndProc(ref Message m)
     {
-        const int WM_DPICHANGED = 0x02E0;
+        const int WM_SETTINGCHANGE = 0x001A, WM_DPICHANGED = 0x02E0;
         base.WndProc(ref m);
+        if (m.Msg == WM_SETTINGCHANGE && m.LParam != IntPtr.Zero && Marshal.PtrToStringUni(m.LParam) == "ImmersiveColorSet") ApplyTheme();
         // Place() already gives the final size, so Windows' suggestion would scale it twice.
         if (m.Msg != WM_DPICHANGED || placing) return;
         var r = (WindowRect)Marshal.PtrToStructure(m.LParam, typeof(WindowRect));

@@ -244,13 +244,13 @@ function ambient(ctx, out) {
 }
 
 export const SOUNDS = [
-  { id: 'white', name: 'Ruído branco', make: white },
-  { id: 'brown', name: 'Ruído castanho', make: brown },
-  { id: 'rain', name: 'Chuva', make: rain },
-  { id: 'nature', name: 'Natureza', make: nature },
-  { id: 'piano', name: 'Piano', make: piano },
-  { id: 'lofi', name: 'Lo-fi', make: lofi },
-  { id: 'ambient', name: 'Eletrónica calma', make: ambient },
+  { id: 'white', make: white },
+  { id: 'brown', make: brown },
+  { id: 'rain', make: rain },
+  { id: 'nature', make: nature },
+  { id: 'piano', make: piano },
+  { id: 'lofi', make: lofi },
+  { id: 'ambient', make: ambient },
 ]
 
 // Notes are queued this far ahead, so a slowed-down timer in a minimised window leaves no gaps.

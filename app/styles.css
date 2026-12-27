@@ -43,8 +43,7 @@ button { cursor: pointer }
 #reset { order: -1 }
 .actions .main:hover { background: color-mix(in srgb, var(--phase) 88%, #fff); color: var(--on-phase) }
 
-.side { display: grid; gap: 16px; width: 380px }
-.side:not(:has(section:not([hidden]))) { display: none }
+.side { display: grid; gap: 12px; width: 380px; max-height: calc(100vh - 48px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; border-radius: 18px }
 
 .rail { grid-column: 3; align-self: start; display: grid; gap: 6px }
 .rail button { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 12px; background: none; color: var(--muted) }
@@ -54,7 +53,7 @@ button { cursor: pointer }
 
 /* Mini window: only the timer, scaled to whatever size the window has. */
 .mini main { display: grid; grid-template-columns: minmax(0, 1fr); max-width: none; padding: 12px; margin: 0 }
-.mini .side, .mini #show-sounds, .mini #show-times { display: none }
+.mini .side, .mini #gear { display: none }
 .mini .timer { gap: 10px }
 .mini .dial { width: min(100%, calc(100vh - 78px)) }
 .mini .rail { grid-column: 1; position: fixed; top: 6px; right: 6px }
@@ -73,12 +72,18 @@ button { cursor: pointer }
 .timer { view-transition-name: timer }
 #panel-sounds { view-transition-name: sounds }
 #panel-times { view-transition-name: times }
+#panel-language { view-transition-name: language }
 ::view-transition-group(*) { animation-duration: .28s }
-::view-transition-old(sounds):only-child, ::view-transition-old(times):only-child { animation: aside .22s ease-in forwards }
-::view-transition-new(sounds):only-child, ::view-transition-new(times):only-child { animation: aside .28s ease-out reverse }
+::view-transition-old(sounds):only-child, ::view-transition-old(times):only-child, ::view-transition-old(language):only-child { animation: aside .22s ease-in forwards }
+::view-transition-new(sounds):only-child, ::view-transition-new(times):only-child, ::view-transition-new(language):only-child { animation: aside .28s ease-out reverse }
 @keyframes aside { to { transform: translateX(420px); opacity: 0 } }
-.side section { background: var(--panel); border-radius: 18px; padding: 16px 20px }
-h2 { font-size: 16px; font-weight: 600; margin-bottom: 8px }
+.side section { background: var(--panel); border-radius: 18px; padding: 12px 20px }
+h2 { font-size: 16px; font-weight: 600 }
+h2 button { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 36px; padding: 0; border: 0; background: none; font-weight: inherit; text-align: left }
+h2 svg { width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: rotate .2s }
+h2 [aria-expanded=false] svg { rotate: -90deg }
+#panel-language { display: flex; align-items: center; justify-content: space-between; font-weight: 600 }
+select { height: 36px; padding: 0 10px; border: 0; border-radius: 9px; background: var(--raised); color: var(--text); font: inherit; font-weight: 400; cursor: pointer }
 #sounds { list-style: none; padding: 0; margin: 0 -10px }
 #sounds li { display: grid; grid-template-columns: 1fr 130px; align-items: center; gap: 10px; border-radius: 10px; padding-right: 12px }
 #sounds li:hover { background: color-mix(in srgb, var(--raised) 55%, transparent) }
@@ -114,7 +119,7 @@ li.on input[type=range], input[type=range]:hover, input[type=range]:focus-visibl
 @media (max-width: 860px) {
   main { grid-template-columns: minmax(0, 1fr); max-width: 520px; margin: auto; padding: 16px }
   .dial { width: min(100%, 380px, calc(100vh - 170px)) }
-  .side { width: 100% }
+  .side { width: 100%; max-height: none }
   .rail { grid-column: 1; order: -1; justify-self: end; display: flex }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important }

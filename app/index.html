@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-PT">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +11,7 @@
 </head>
 <body data-phase="focus">
   <main>
-    <section class="timer" aria-label="Temporizador">
+    <section class="timer" data-t-label="timer">
       <div class="dial">
         <svg id="ticks" viewBox="0 0 400 400" aria-hidden="true"></svg>
         <div class="face">
@@ -22,31 +22,36 @@
       </div>
       <div class="actions">
         <!-- First, because WebView2 focuses the first button when the window is activated. -->
-        <button id="toggle" type="button" class="main">Começar</button>
-        <button id="reset" type="button">Repor</button>
-        <button id="skip" type="button">Saltar</button>
+        <button id="toggle" type="button" class="main"></button>
+        <button id="reset" type="button" data-t="reset"></button>
+        <button id="skip" type="button" data-t="skip"></button>
       </div>
       <p id="status" class="hidden-text" aria-live="polite"></p>
     </section>
 
-    <div class="side">
-      <section id="panel-sounds" aria-labelledby="sounds-title">
-        <h2 id="sounds-title">Áudios</h2>
+    <div id="settings" class="side" role="region" data-t-label="settings" hidden>
+      <section id="panel-sounds">
+        <h2><button type="button" aria-controls="sounds"><span data-t="sounds"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>
         <ul id="sounds"></ul>
       </section>
 
-      <section id="panel-times" aria-labelledby="times-title">
-        <h2 id="times-title">Tempos</h2>
-        <div id="times"></div>
-        <label class="switch"><span>Começar a fase seguinte sem esperar</span><input id="autoStart" type="checkbox" role="switch"></label>
-        <label class="switch"><span>Silenciar os áudios nas pausas</span><input id="muteBreaks" type="checkbox" role="switch"></label>
-        <p id="note" hidden>O novo tempo conta a partir da próxima vez que esta fase começar.</p>
+      <section id="panel-times">
+        <h2><button type="button" aria-controls="times"><span data-t="times"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+        <div id="times">
+          <label class="switch"><span data-t="autoStart"></span><input id="autoStart" type="checkbox" role="switch"></label>
+          <label class="switch"><span data-t="muteBreaks"></span><input id="muteBreaks" type="checkbox" role="switch"></label>
+          <p id="note" data-t="note" hidden></p>
+        </div>
+      </section>
+
+      <section id="panel-language">
+        <label for="language" data-t="language"></label>
+        <select id="language"></select>
       </section>
     </div>
 
-    <nav class="rail" aria-label="Painéis">
-      <button id="show-sounds" type="button" aria-controls="panel-sounds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/></svg></button>
-      <button id="show-times" type="button" aria-controls="panel-times"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M16 4.5v5M8 14.5v5"/></svg></button>
+    <nav class="rail">
+      <button id="gear" type="button" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg></button>
       <button id="mini" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11V6a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h5M14 14h6v5h-6z"/></svg></button>
     </nav>
   </main>

@@ -1,15 +1,17 @@
 import { Timer, LIMITS } from './timer.js'
 import { Mixer, SOUNDS } from './sounds.js'
+import { LANGUAGES, HTML_LANG, cleanLanguage, translate } from './i18n.js'
 
 const $ = id => document.getElementById(id)
-const PHASES = { focus: 'Foco', short: 'Pausa', long: 'Pausa longa' }
-const TIMES = [['focus', 'Foco', 'min'], ['short', 'Pausa', 'min'], ['long', 'Pausa longa', 'min'], ['cycles', 'Focos até à pausa longa', '']]
 
 function load(key) {
   try { return JSON.parse(localStorage.getItem(key)) } catch { return null }
 }
 const tellHost = message => window.chrome?.webview?.postMessage(message)
 const save = (key, value) => localStorage.setItem(key, JSON.stringify(value))
+
+let language = cleanLanguage(load('zuvo-language'))
+const t = (key, ...values) => translate(language, key, ...values)
 
 const timer = new Timer(load('zuvo-settings'))
 const mixer = new Mixer()
@@ -39,7 +41,7 @@ function set(id, text) {
 function render() {
   const left = timer.remaining(Date.now()), seconds = Math.ceil(left / 1000)
   const text = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
-  const { cycles } = timer.settings, name = PHASES[timer.phase]
+  const { cycles } = timer.settings, name = t(timer.phase)
   document.body.dataset.phase = timer.phase
   const mark = markLength(timer.total)
   drawTicks(Math.round(timer.total / mark))
@@ -48,8 +50,8 @@ function render() {
   set('phase', name)
   set('time', text)
   $('time').classList.toggle('long', text.length > 5)
-  set('cycle', timer.phase === 'focus' ? `${Math.min(timer.done + 1, cycles)} de ${cycles}` : timer.phase === 'long' ? 'Ciclo completo' : 'A seguir: foco')
-  set('toggle', timer.running ? 'Pausar' : left < timer.total ? 'Continuar' : 'Começar')
+  set('cycle', timer.phase === 'focus' ? t('cycle', Math.min(timer.done + 1, cycles), cycles) : t(timer.phase === 'long' ? 'cycleDone' : 'nextFocus'))
+  set('toggle', t(timer.running ? 'pause' : left < timer.total ? 'resume' : 'start'))
   const title = timer.running || left < timer.total ? `${text} · ${name}` : 'Zuvo'
   if (document.title !== title) document.title = title
   const muted = timer.settings.muteBreaks && timer.phase !== 'focus'
@@ -62,7 +64,7 @@ function advance() {
   if (ended) {
     $('note').hidden = true
     mixer.chime(ended !== 'focus')
-    $('status').textContent = `${PHASES[ended]}: terminou. A seguir: ${PHASES[timer.phase].toLowerCase()}.`
+    $('status').textContent = t('ended', t(ended), t(timer.phase).toLowerCase())
     tellHost('zuvo:attention')
   }
   mixer.pump()
@@ -86,10 +88,10 @@ document.addEventListener('keydown', event => {
 
 // ---- Sounds ----
 
-for (const { id, name } of SOUNDS) {
+for (const { id } of SOUNDS) {
   const row = document.createElement('li')
-  row.innerHTML = `<button type="button" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>${name}</button>
-    <input type="range" min="0" max="100" value="${volumes[id]}" aria-label="Volume: ${name}">`
+  row.innerHTML = `<button type="button" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span data-t="${id}"></span></button>
+    <input type="range" min="0" max="100" value="${volumes[id]}" data-t-label="volume" data-t-value="${id}">`
   const [button, slider] = row.children
   button.onclick = () => {
     const on = !mixer.playing.has(id)
@@ -113,13 +115,13 @@ function configure(change) {
   render()
 }
 
-for (const [key, label, unit] of TIMES) {
+for (const key of ['focus', 'short', 'long', 'cycles']) {
   const row = document.createElement('div'), [min, max] = LIMITS[key]
   row.className = 'time-row'
-  row.innerHTML = `<label for="t-${key}">${label}</label><div class="stepper">
-    <button type="button" aria-label="${label}: menos">−</button>
+  row.innerHTML = `<label for="t-${key}" data-t="${key}"></label><div class="stepper">
+    <button type="button" data-t-label="less" data-t-value="${key}">−</button>
     <input id="t-${key}" type="number" inputmode="numeric" min="${min}" max="${max}" value="${timer.settings[key]}">
-    <button type="button" aria-label="${label}: mais">+</button><span>${unit}</span></div>`
+    <button type="button" data-t-label="more" data-t-value="${key}">+</button><span ${key === 'cycles' ? '' : 'data-t="minutes"'}></span></div>`
   const input = row.querySelector('input'), [less, more] = row.querySelectorAll('button')
   const apply = value => {
     configure({ [key]: value === '' ? timer.settings[key] : value })
@@ -128,48 +130,77 @@ for (const [key, label, unit] of TIMES) {
   input.onchange = () => apply(input.value)
   less.onclick = () => apply(timer.settings[key] - 1)
   more.onclick = () => apply(timer.settings[key] + 1)
-  $('times').append(row)
+  $('autoStart').parentElement.before(row)
 }
 for (const key of ['autoStart', 'muteBreaks']) {
   $(key).checked = timer.settings[key]
   $(key).onchange = () => configure({ [key]: $(key).checked })
 }
 
-// ---- Panels and mini window ----
-
-const panels = { sounds: 'os áudios', times: 'os tempos' }
-const hiddenPanels = load('zuvo-hidden') ?? {}
+// ---- Settings, language and mini window ----
 
 function label(button, text) {
   button.title = text
   button.setAttribute('aria-label', text)
 }
 
-function showPanels() {
-  for (const [key, name] of Object.entries(panels)) {
-    const open = hiddenPanels[key] !== true, button = $(`show-${key}`)
-    $(`panel-${key}`).hidden = !open
-    button.setAttribute('aria-expanded', open)
-    label(button, `${open ? 'Esconder' : 'Mostrar'} ${name}`)
-  }
+function showSettings(open) {
+  $('settings').hidden = !open
+  $('gear').setAttribute('aria-expanded', open)
+  label($('gear'), t(open ? 'closeSettings' : 'settings'))
 }
 
-for (const key of Object.keys(panels)) {
-  $(`show-${key}`).onclick = () => {
-    hiddenPanels[key] = hiddenPanels[key] !== true
-    save('zuvo-hidden', hiddenPanels)
-    document.startViewTransition(showPanels)
+$('gear').onclick = () => {
+  const open = $('settings').hidden
+  save('zuvo-open', open)
+  document.startViewTransition(() => showSettings(open))
+}
+
+const collapsed = load('zuvo-hidden') ?? {}
+for (const key of ['sounds', 'times']) {
+  const button = $(`panel-${key}`).querySelector('h2 button')
+  const show = () => {
+    $(key).hidden = collapsed[key] === true
+    button.setAttribute('aria-expanded', !$(key).hidden)
   }
+  button.onclick = () => {
+    collapsed[key] = collapsed[key] !== true
+    save('zuvo-hidden', collapsed)
+    show()
+  }
+  show()
+}
+
+function labelMini() {
+  label($('mini'), t(document.body.classList.contains('mini') ? 'leaveMini' : 'mini'))
 }
 
 $('mini').onclick = () => {
   const mini = document.body.classList.toggle('mini')
-  label($('mini'), mini ? 'Voltar à janela normal' : 'Mini janela')
+  labelMini()
   tellHost(mini ? 'zuvo:mini:on' : 'zuvo:mini:off')
   $('mini').blur() // so that Space starts and pauses the timer instead of switching back
 }
-label($('mini'), 'Mini janela')
-showPanels()
 
+function applyLanguage() {
+  document.documentElement.lang = HTML_LANG[language]
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t)
+  for (const el of document.querySelectorAll('[data-t-label]')) {
+    el.setAttribute('aria-label', t(el.dataset.tLabel, el.dataset.tValue && t(el.dataset.tValue)))
+  }
+  showSettings(!$('settings').hidden)
+  labelMini()
+  $('status').textContent = ''
+  render()
+}
+
+for (const [code, name] of Object.entries(LANGUAGES)) $('language').add(new Option(name, code, false, code === language))
+$('language').onchange = () => {
+  language = cleanLanguage($('language').value)
+  save('zuvo-language', language)
+  applyLanguage()
+}
+
+showSettings(load('zuvo-open') === true)
+applyLanguage()
 new Worker('tick.js').onmessage = advance
-render()
