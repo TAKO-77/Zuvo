@@ -35,6 +35,10 @@ When it opens, Zuvo looks for a new version and offers to install it. It downloa
 
 Versions before 0.5.0 cannot update themselves: run the latest installer over them once.
 
+## Uninstall
+
+Choose **Uninstall Zuvo** in the Start menu or in the folder where Zuvo is installed. It asks whether to delete your settings too.
+
 ## How to use
 
 - Press **Start**, or the space bar, to start and pause.

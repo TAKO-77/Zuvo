@@ -40,6 +40,8 @@ en.DesktopIcon=Create a desktop shortcut
 pt.DesktopIcon=Criar atalho no ambiente de trabalho
 en.OpenZuvo=Open Zuvo
 pt.OpenZuvo=Abrir o Zuvo
+en.Uninstall=Uninstall Zuvo
+pt.Uninstall=Desinstalar o Zuvo
 en.NeedsWebView=Zuvo needs the Microsoft Edge WebView2 Runtime.%nInstall it and open this installer again: %1
 pt.NeedsWebView=O Zuvo precisa do Microsoft Edge WebView2 Runtime.%nInstala-o e abre este instalador outra vez: %1
 en.DeleteSettings=Do you also want to delete your Zuvo settings (times, volumes and language)?
@@ -50,12 +52,19 @@ Name: "desktopicon"; Description: "{cm:DesktopIcon}"
 
 [InstallDelete]
 Type: filesandordirs; Name: "{app}\app"
+; The name depends on the language, which may differ from the last time.
+Type: files; Name: "{app}\Uninstall Zuvo.lnk"
+Type: files; Name: "{app}\Desinstalar o Zuvo.lnk"
+Type: files; Name: "{autoprograms}\Uninstall Zuvo.lnk"
+Type: files; Name: "{autoprograms}\Desinstalar o Zuvo.lnk"
 
 [Files]
 Source: "..\..\dist\windows\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
 [Icons]
 Name: "{autoprograms}\Zuvo"; Filename: "{app}\Zuvo.exe"
+Name: "{autoprograms}\{cm:Uninstall}"; Filename: "{uninstallexe}"
+Name: "{app}\{cm:Uninstall}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\Zuvo"; Filename: "{app}\Zuvo.exe"; Tasks: desktopicon
 
 [Run]
