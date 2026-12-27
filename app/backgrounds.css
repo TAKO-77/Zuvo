@@ -99,7 +99,7 @@ body[data-background=cafe]:not(.mini) {
 .swatches input:checked ~ span { color: var(--text); font-weight: 600 }
 
 @media (max-width: 860px) {
-  body[data-background=cafe]:not(.mini) .side { max-height: none }
+  body[data-background=cafe]:not(.mini) .side { max-height: 100% }
   body[data-background=cafe]:not(.mini) .dial { width: min(100%, 380px, calc(100vh - 340px)) }
   .counter, .table { height: 190px }
 }
