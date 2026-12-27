@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>Zuvo</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-phase="focus">
+  <main>
+    <section class="timer" aria-label="Temporizador">
+      <div class="dial">
+        <svg id="ticks" viewBox="0 0 400 400" aria-hidden="true"></svg>
+        <div class="face">
+          <p id="phase"></p>
+          <p id="time" role="timer"></p>
+          <p id="cycle"></p>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="reset" type="button">Repor</button>
+        <button id="toggle" type="button" class="main">Começar</button>
+        <button id="skip" type="button">Saltar</button>
+      </div>
+      <p id="status" class="hidden-text" aria-live="polite"></p>
+    </section>
+
+    <div class="side">
+      <section aria-labelledby="sounds-title">
+        <h2 id="sounds-title">Áudios</h2>
+        <ul id="sounds"></ul>
+      </section>
+
+      <section aria-labelledby="times-title">
+        <h2 id="times-title">Tempos</h2>
+        <div id="times"></div>
+        <label class="switch"><span>Começar a fase seguinte sem esperar</span><input id="autoStart" type="checkbox" role="switch"></label>
+        <label class="switch"><span>Silenciar os áudios nas pausas</span><input id="muteBreaks" type="checkbox" role="switch"></label>
+        <p id="note" hidden>O novo tempo conta a partir da próxima vez que esta fase começar.</p>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
