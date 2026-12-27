@@ -12,6 +12,11 @@ export const TEXTS = {
     volume: 'Volume: {0}', less: '{0}: less', more: '{0}: more',
     cycles: 'Sessions to long break', minutes: 'min',
     autoStart: 'Start the next phase without waiting', muteBreaks: 'Mute sounds during breaks',
+    updates: 'Updates', checkUpdates: 'Check for updates', releases: 'See what is new',
+    updateChecking: 'Checking for updates…', updateLatest: 'You have the latest version.', updateAvailable: 'Zuvo {0} is available.',
+    updateRestart: 'Zuvo closes to update and opens again.', updateNow: 'Update', updateLater: 'Later',
+    updateDownloading: 'Downloading: {0}%', updateFailed: 'The update failed. Try again, or download it from the releases page.',
+    updateCheckFailed: 'Could not check for updates. Check your connection and try again.',
     note: 'The new time applies the next time this phase starts.',
   },
   pt: {
@@ -26,6 +31,11 @@ export const TEXTS = {
     volume: 'Volume: {0}', less: '{0}: menos', more: '{0}: mais',
     cycles: 'Focos até à pausa longa', minutes: 'min',
     autoStart: 'Começar a fase seguinte sem esperar', muteBreaks: 'Silenciar os áudios nas pausas',
+    updates: 'Atualizações', checkUpdates: 'Procurar atualizações', releases: 'Ver as novidades',
+    updateChecking: 'A procurar atualizações…', updateLatest: 'Tens a versão mais recente.', updateAvailable: 'A Zuvo {0} está disponível.',
+    updateRestart: 'A Zuvo fecha para atualizar e volta a abrir.', updateNow: 'Atualizar', updateLater: 'Mais tarde',
+    updateDownloading: 'A descarregar: {0}%', updateFailed: 'A atualização falhou. Tenta outra vez ou descarrega-a da página das versões.',
+    updateCheckFailed: 'Não foi possível procurar atualizações. Verifica a ligação e tenta outra vez.',
     note: 'O novo tempo conta a partir da próxima vez que esta fase começar.',
   },
 }

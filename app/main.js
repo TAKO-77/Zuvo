@@ -199,6 +199,38 @@ $('mini').onclick = () => {
   $('mini').blur() // so that Space starts and pauses the timer instead of switching back
 }
 
+// ---- Updates: Program.cs finds and installs them, the page only shows them ----
+
+let update = { update: 'idle' }, dismissed = false
+const UPDATE_TEXTS = { checking: 'updateChecking', latest: 'updateLatest', available: 'updateAvailable', downloading: 'updateDownloading', failed: 'updateFailed', checkFailed: 'updateCheckFailed' }
+
+function renderUpdate() {
+  const { update: state, version, installed, percent } = update, offer = ['available', 'downloading', 'failed'].includes(state)
+  const text = UPDATE_TEXTS[state] ? t(UPDATE_TEXTS[state], state === 'downloading' ? percent : version) : ''
+  set('installed', `Zuvo ${installed ?? ''}`)
+  set('check', t(offer ? 'updateNow' : 'checkUpdates'))
+  set('update-status', text)
+  $('update-status').hidden = !text
+  $('check').disabled = $('update-now').disabled = state === 'checking' || state === 'downloading'
+  set('update-title', offer ? t('updateAvailable', version) : '')
+  set('update-text', state === 'available' ? t('updateRestart') : text)
+  set('update-now', t('updateNow'))
+  $('update-later').hidden = state === 'downloading'
+  $('update').hidden = !offer || dismissed
+}
+
+const installUpdate = () => tellHost(`zuvo:update:install:${language}`)
+$('update-now').onclick = installUpdate
+$('check').onclick = () => ['available', 'failed'].includes(update.update) ? installUpdate() : tellHost('zuvo:update:check')
+$('update-later').onclick = () => { dismissed = true; renderUpdate() }
+$('releases').onclick = () => tellHost('zuvo:releases')
+window.chrome?.webview?.addEventListener('message', event => {
+  if (!event.data?.update) return
+  update = event.data
+  $('panel-updates').hidden = false
+  renderUpdate()
+})
+
 function applyLanguage() {
   document.documentElement.lang = HTML_LANG[language]
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t)
@@ -208,6 +240,7 @@ function applyLanguage() {
   showSettings(!$('settings').hidden)
   labelMini()
   $('status').textContent = ''
+  renderUpdate()
   render()
 }
 
@@ -225,4 +258,5 @@ $('language').onchange = event => {
 
 showSettings(load('zuvo-open') === true)
 applyLanguage()
+tellHost('zuvo:update:start')
 new Worker('tick.js').onmessage = advance

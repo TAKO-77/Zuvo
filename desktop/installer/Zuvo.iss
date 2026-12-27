@@ -60,8 +60,15 @@ Name: "{autodesktop}\Zuvo"; Filename: "{app}\Zuvo.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\Zuvo.exe"; Description: "{cm:OpenZuvo}"; Flags: nowait postinstall skipifsilent
+; Updater.cs passes /RELAUNCH, so an update ends with the new version open.
+Filename: "{app}\Zuvo.exe"; Flags: nowait; Check: IsUpdate
 
 [Code]
+function IsUpdate: Boolean;
+begin
+  Result := WizardSilent and (Pos('/RELAUNCH', Uppercase(GetCmdTail)) > 0);
+end;
+
 function RuntimeIn(Root: Integer; Key: String): Boolean;
 var
   Version: String;

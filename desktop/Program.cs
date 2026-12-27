@@ -1,9 +1,12 @@
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.Threading.Tasks;
+using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using Microsoft.Win32;
 using Microsoft.Web.WebView2.Core;
@@ -11,8 +14,8 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("Zuvo")]
 [assembly: AssemblyProduct("Zuvo")]
-[assembly: AssemblyVersion("0.4.0")]
-[assembly: AssemblyFileVersion("0.4.0")]
+[assembly: AssemblyVersion("0.5.0")]
+[assembly: AssemblyFileVersion("0.5.0")]
 
 // Compiled with the csc.exe that ships with Windows, which only accepts C# 5.
 internal static class Program
@@ -20,6 +23,7 @@ internal static class Program
     [STAThread]
     private static void Main()
     {
+        ZuvoWindow window;
         bool first;
         using (var running = new Mutex(true, "Zuvo-running", out first))
         using (var showRequest = new EventWaitHandle(false, EventResetMode.AutoReset, "Zuvo-show"))
@@ -28,7 +32,16 @@ internal static class Program
             if (!first) { showRequest.Set(); return; }
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new ZuvoWindow(showRequest));
+            window = new ZuvoWindow(showRequest);
+            Application.Run(window);
+        }
+        if (window.InstallerPath == null) return;
+        // Only now, because the installer refuses to start while the Mutex above exists.
+        try { Updater.Install(window.InstallerPath, window.InstallerLanguage); }
+        catch (Exception ex)
+        {
+            Updater.Log(ex);
+            MessageBox.Show("The update could not be installed.\n\n" + ex.Message, "Zuvo", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }
@@ -41,6 +54,12 @@ internal sealed class ZuvoWindow : Form
     private bool mini, placing;
     private Rectangle normalBounds, miniBounds;
     private FormWindowState normalState;
+    private Update available;
+    private bool updating;
+
+    /// <summary>Set when the window closed in order to install an update.</summary>
+    internal string InstallerPath { get; private set; }
+    internal string InstallerLanguage { get; private set; }
 
     public ZuvoWindow(EventWaitHandle showRequest)
     {
@@ -71,7 +90,7 @@ internal sealed class ZuvoWindow : Form
         }, null, Timeout.Infinite, false);
     }
 
-    private async System.Threading.Tasks.Task Open()
+    private async Task Open()
     {
         string data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Zuvo");
         // Without this the keyboard's media keys would pause a sound behind the app's back.
@@ -87,14 +106,80 @@ internal sealed class ZuvoWindow : Form
         core.NavigationStarting += (sender, args) => { if (!args.Uri.StartsWith("https://" + Host + "/")) args.Cancel = true; };
         core.NewWindowRequested += (sender, args) => { args.Handled = true; };
         core.DocumentTitleChanged += (sender, args) => { Text = core.DocumentTitle; };
-        core.WebMessageReceived += (sender, args) => 
+        core.WebMessageReceived += async (sender, args) =>
         {
             string message = args.TryGetWebMessageAsString();
             if (message == "zuvo:attention") Flash();
             else if (message == "zuvo:mini:on") SetMini(true);
             else if (message == "zuvo:mini:off") SetMini(false);
+            else if (message == "zuvo:update:start") await CheckForUpdates(false);
+            else if (message == "zuvo:update:check") await CheckForUpdates(true);
+            else if (message == "zuvo:update:install:en" || message == "zuvo:update:install:pt") await InstallUpdate(message.Substring(message.Length - 2));
+            else if (message == "zuvo:releases") OpenReleases();
         };
         core.Navigate("https://" + Host + "/index.html");
+        Updater.CleanUp();
+    }
+
+    /// <summary>The page has the texts, so it only gets the state: checking, latest, available, downloading, failed, checkFailed or idle.</summary>
+    private void Publish(string state, int percent = 0)
+    {
+        if (IsDisposed || Disposing || view.CoreWebView2 == null) return;
+        view.CoreWebView2.PostWebMessageAsJson(new JavaScriptSerializer().Serialize(new
+        {
+            update = state, percent = percent, installed = Updater.Current.ToString(), version = available == null ? null : available.Version.ToString(),
+        }));
+    }
+
+    private async Task CheckForUpdates(bool manual)
+    {
+        if (updating) return;
+        updating = true;
+        Publish("checking");
+        try
+        {
+            available = await Updater.Check();
+            Publish(available == null ? "latest" : "available");
+        }
+        catch (Exception ex)
+        {
+            Updater.Log(ex);
+            Publish(manual ? "checkFailed" : "idle"); // starting offline is normal, so it stays quiet
+        }
+        finally { updating = false; }
+    }
+
+    private async Task InstallUpdate(string language)
+    {
+        if (updating || available == null) return;
+        updating = true;
+        Publish("downloading");
+        int shown = 0;
+        try
+        {
+            string path = await Updater.Download(available, percent =>
+            {
+                if (percent == shown) return;
+                shown = percent;
+                Publish("downloading", percent);
+            });
+            if (IsDisposed || Disposing) return;
+            InstallerLanguage = language;
+            InstallerPath = path;
+            Close();
+        }
+        catch (Exception ex)
+        {
+            Updater.Log(ex);
+            Publish("failed");
+        }
+        finally { updating = false; }
+    }
+
+    private static void OpenReleases()
+    {
+        try { Process.Start(new ProcessStartInfo(Updater.ReleasesPage) { UseShellExecute = true }); }
+        catch (Exception ex) { Updater.Log(ex); }
     }
 
     /// <summary>Switches to a small window that stays above the others, and back to the previous size and place.</summary>

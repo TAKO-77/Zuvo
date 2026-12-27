@@ -15,7 +15,7 @@ test('every language has the same texts and placeholders', () => {
 
 test('the page, the sounds and the backgrounds only use texts that exist', () => {
   const html = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8')
-  const used = [...html.matchAll(/data-t(?:-label)?="(\w+)"/g)].map(m => m[1]).concat(SOUNDS.map(s => s.id), BACKGROUNDS)
+  const used = [...html.matchAll(/data-t(?:-label)?="(\w+)"/g)].map(m => m[1]).concat(SOUNDS.map(s => s.id), BACKGROUNDS, ['updateChecking', 'updateLatest', 'updateAvailable', 'updateDownloading', 'updateFailed', 'updateCheckFailed', 'updateRestart', 'updateNow', 'checkUpdates'])
   for (const key of used) assert.ok(TEXTS.en[key], key)
 })
 

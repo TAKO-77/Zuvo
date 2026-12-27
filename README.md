@@ -14,7 +14,7 @@
 - **Seven sounds.** Rain, ocean waves, fireplace, piano, calm jazz, lo-fi and calm electronic. Play one or mix several, each with its own volume.
 - **Backgrounds.** Keep it plain, choose a soft glow in pink, violet, blue, green or sunset colours, or spend your session in a café full of dogs.
 - **Mini window.** Keep only the timer on screen, above your other windows.
-- **Works offline.** No account needed, and your settings stay on your computer.
+- **Works offline.** No account needed, and your settings stay on your computer. Zuvo only goes online to look for a new version.
 - **English and Portuguese**, in dark or light mode to match Windows.
 
 <p align="center"><img src="docs/images/cafe.png" alt="The dog café background, with dogs walking past the timer" width="860"></p>
@@ -27,7 +27,13 @@
 2. If Windows shows "Windows protected your PC", choose **More info**, then **Run anyway**. It appears because the installer is not signed.
 3. Open Zuvo from the Start menu.
 
-Zuvo needs 64-bit Windows 10 or 11. To update, run the latest installer over the version you have; your settings are kept.
+Zuvo needs 64-bit Windows 10 or 11.
+
+## Updates
+
+When it opens, Zuvo looks for a new version and offers to install it. It downloads the update, closes, and opens again with your settings kept. You can also check in the settings.
+
+Versions before 0.5.0 cannot update themselves: run the latest installer over them once.
 
 ## How to use
 
